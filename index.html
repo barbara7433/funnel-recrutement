@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funnel Candidats – Stracker | Welcome to the Jungle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f5f5f0;
+    color: #1a1a1a;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: #1a1a1a;
+    color: white;
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-logo {
+    background: #f5e642;
+    color: #1a1a1a;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .header-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: #aaa;
+    margin-top: 3px;
+  }
+  .header-date {
+    margin-left: auto;
+    text-align: right;
+    font-size: 12px;
+    color: #888;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: #1a1a1a;
+    padding: 0 40px;
+    border-bottom: 2px solid #333;
+  }
+  .tab {
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: #ddd; }
+  .tab.active { color: #f5e642; border-bottom-color: #f5e642; }
+
+  /* Content */
+  .content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 40px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* KPI strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .kpi {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 22px;
+    border: 1px solid #e8e8e4;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: #f5e642;
+  }
+  .kpi-label { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 32px; font-weight: 800; color: #1a1a1a; line-height: 1; }
+  .kpi-unit { font-size: 13px; font-weight: 500; color: #888; margin-top: 4px; }
+
+  /* Section title */
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .badge {
+    background: #f5e642;
+    color: #1a1a1a;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .section-desc {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 28px;
+  }
+
+  /* Funnel */
+  .funnel-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 40px;
+  }
+
+  .funnel-step {
+    width: 100%;
+    max-width: 700px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .funnel-bar {
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    padding: 18px 24px;
+    margin: 0 auto;
+    transition: filter 0.15s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .funnel-bar:hover {
+    filter: brightness(0.93);
+    transform: scaleX(1.01);
+  }
+
+  .funnel-icon { font-size: 22px; width: 36px; flex-shrink: 0; }
+  .funnel-info { flex: 1; padding: 0 16px; }
+  .funnel-name { font-size: 14px; font-weight: 700; }
+  .funnel-desc { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+  .funnel-count {
+    font-size: 28px;
+    font-weight: 800;
+    min-width: 80px;
+    text-align: right;
+    line-height: 1;
+  }
+  .funnel-count-unit { font-size: 12px; font-weight: 500; opacity: 0.7; margin-top: 2px; text-align: right; }
+
+  /* Arrow connector */
+  .funnel-arrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    padding-left: 70px;
+    max-width: 700px;
+    width: 100%;
+  }
+  .arrow-line {
+    width: 2px;
+    height: 24px;
+    background: #ddd;
+    margin: 0 17px;
+  }
+  .arrow-conv {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .arrow-conv.good { background: #d4f4e2; color: #1a7a45; }
+  .arrow-conv.medium { background: #fef3c7; color: #92610a; }
+  .arrow-conv.low { background: #fee2e2; color: #991b1b; }
+
+  /* Colors for funnel steps */
+  .step-0 .funnel-bar { background: #1a1a1a; color: white; }
+  .step-1 .funnel-bar { background: #2d2d2d; color: white; width: 93%; }
+  .step-2 .funnel-bar { background: #f5e642; color: #1a1a1a; width: 86%; }
+  .step-3 .funnel-bar { background: #e8d820; color: #1a1a1a; width: 72%; }
+  .step-4 .funnel-bar { background: #c8b800; color: #1a1a1a; width: 58%; }
+  .step-5 .funnel-bar { background: #1a7a45; color: white; width: 44%; }
+
+  /* Tooltip */
+  .tooltip-box {
+    display: none;
+    position: absolute;
+    background: #1a1a1a;
+    color: white;
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    z-index: 100;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 240px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    pointer-events: none;
+  }
+  .funnel-step:hover .tooltip-box { display: block; }
+  .tooltip-box::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    right: 20px;
+    border: 6px solid transparent;
+    border-bottom-color: #1a1a1a;
+    border-top: none;
+  }
+
+  /* Sources chart */
+  .sources-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+  .chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border: 1px solid #e8e8e4;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .chart-title { font-size: 13px; font-weight: 700; margin-bottom: 16px; color: #1a1a1a; }
+
+  .source-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .source-name { font-size: 12px; flex: 1; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .source-bar-wrap { flex: 2; background: #f0f0eb; border-radius: 4px; height: 8px; overflow: hidden; }
+  .source-bar { height: 100%; border-radius: 4px; background: #f5e642; transition: width 0.6s ease; }
+  .source-val { font-size: 12px; font-weight: 700; min-width: 28px; text-align: right; }
+
+  /* Team */
+  .team-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    color: #f5e642;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .team-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .team-actions { font-size: 20px; font-weight: 800; color: #1a1a1a; }
+  .team-bar-wrap { flex: 2; background: #f0f0eb; border-radius: 4px; height: 8px; overflow: hidden; }
+  .team-bar { height: 100%; border-radius: 4px; background: #1a1a1a; }
+
+  /* Jobs table */
+  .jobs-table {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e8e8e4;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    margin-bottom: 32px;
+  }
+  .jobs-table table { width: 100%; border-collapse: collapse; }
+  .jobs-table th {
+    background: #1a1a1a;
+    color: #aaa;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    text-align: left;
+  }
+  .jobs-table td {
+    padding: 14px 18px;
+    font-size: 13px;
+    border-bottom: 1px solid #f0f0eb;
+    vertical-align: middle;
+  }
+  .jobs-table tr:last-child td { border-bottom: none; }
+  .jobs-table tr:hover td { background: #fafaf7; }
+  .job-name { font-weight: 700; }
+  .job-tag {
+    display: inline-block;
+    background: #f5e642;
+    color: #1a1a1a;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .stage-new { background: #f0f0eb; color: #888; }
+  .stage-progress { background: #fef3c7; color: #92610a; }
+  .stage-advanced { background: #d4f4e2; color: #1a7a45; }
+
+  /* Footer */
+  .footer {
+    background: #1a1a1a;
+    color: #666;
+    font-size: 11px;
+    padding: 16px 40px;
+    text-align: center;
+    margin-top: 40px;
+  }
+  .footer span { color: #f5e642; }
+
+  /* Animations */
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .funnel-step { animation: slideIn 0.4s ease both; }
+  .funnel-step:nth-child(1) { animation-delay: 0.05s; }
+  .funnel-step:nth-child(2) { animation-delay: 0.1s; }
+  .funnel-step:nth-child(3) { animation-delay: 0.15s; }
+  .funnel-step:nth-child(4) { animation-delay: 0.2s; }
+  .funnel-step:nth-child(5) { animation-delay: 0.25s; }
+  .funnel-step:nth-child(6) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-logo">WELCOME TO THE JUNGLE</div>
+  <div>
+    <div class="header-title">Funnel de recrutement — Stracker</div>
+    <div class="header-sub">ATS WelcomeKit · Données extraites le 23 mars 2026</div>
+  </div>
+  <div class="header-date">
+    <div>Dernière mise à jour</div>
+    <div style="color:white;font-weight:600;margin-top:2px;">23/03/2026</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="showPanel('global')">📊 Vue globale (30j)</div>
+  <div class="tab" onclick="showPanel('swe')">👨‍💻 Senior Software Engineer</div>
+  <div class="tab" onclick="showPanel('spontaneous')">📬 Candidatures spontanées</div>
+</div>
+
+<!-- ============================== PANEL GLOBAL ============================== -->
+<div id="panel-global" class="panel active">
+  <div class="content">
+
+    <!-- KPIs -->
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-label">Candidatures reçues</div>
+        <div class="kpi-value">10</div>
+        <div class="kpi-unit">30 derniers jours</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Taux de réponse</div>
+        <div class="kpi-value">60<span style="font-size:18px">%</span></div>
+        <div class="kpi-unit">6 candidats contactés</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Délai de réponse</div>
+        <div class="kpi-value">3.8</div>
+        <div class="kpi-unit">jours en moyenne</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Emails envoyés</div>
+        <div class="kpi-value">9</div>
+        <div class="kpi-unit">communications total</div>
+      </div>
+    </div>
+
+    <!-- Funnel -->
+    <div class="section-title">Funnel global <span class="badge">30 jours · Tous postes</span></div>
+    <div class="section-desc">Toutes les candidatures reçues sur l'ensemble des offres actives</div>
+
+    <div class="funnel-container">
+
+      <div class="funnel-step step-0">
+        <div class="funnel-bar">
+          <div class="funnel-icon">👁️</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Vues des annonces (WTTJ)</div>
+            <div class="funnel-desc">Visiteurs ayant consulté les offres sur le site</div>
+          </div>
+          <div>
+            <div class="funnel-count">2 283</div>
+            <div class="funnel-count-unit">vues</div>
+          </div>
+        </div>
+        <div class="tooltip-box">Cumul des vues pour les 2 offres actives (Senior SWE : 2 262 + Candidatures spontanées : 21)</div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv low">↓ 0.4% clic-to-apply</div>
+      </div>
+
+      <div class="funnel-step step-1">
+        <div class="funnel-bar">
+          <div class="funnel-icon">🖱️</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Clics "Postuler"</div>
+            <div class="funnel-desc">Candidats ayant initié une candidature</div>
+          </div>
+          <div>
+            <div class="funnel-count">22</div>
+            <div class="funnel-count-unit">clics</div>
+          </div>
+        </div>
+        <div class="tooltip-box">Senior SWE : 12 clics · Candidatures spontanées : 10 clics (données WTTJ Job Management)</div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv medium">↓ 45% completions</div>
+      </div>
+
+      <div class="funnel-step step-2">
+        <div class="funnel-bar">
+          <div class="funnel-icon">📝</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Candidatures reçues dans l'ATS</div>
+            <div class="funnel-desc">Dossiers complets, traitement en cours</div>
+          </div>
+          <div>
+            <div class="funnel-count">10</div>
+            <div class="funnel-count-unit">30 jours</div>
+          </div>
+        </div>
+        <div class="tooltip-box">Données Analytics Overview WTTJ — Toutes les candidatures validées dans l'ATS WelcomeKit sur les 30 derniers jours</div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv good">↓ 60% contactés</div>
+      </div>
+
+      <div class="funnel-step step-3">
+        <div class="funnel-bar">
+          <div class="funnel-icon">📧</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Candidats contactés</div>
+            <div class="funnel-desc">Taux de réponse recruiter : 60% — délai moyen 3.8j</div>
+          </div>
+          <div>
+            <div class="funnel-count">6</div>
+            <div class="funnel-count-unit">candidats</div>
+          </div>
+        </div>
+        <div class="tooltip-box">Calculé sur la base du taux de réponse de 60% affiché dans Analytics Overview WTTJ</div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv medium">↓ En cours de qualification</div>
+      </div>
+
+      <div class="funnel-step step-4">
+        <div class="funnel-bar">
+          <div class="funnel-icon">🔄</div>
+          <div class="funnel-info">
+            <div class="funnel-name">En cours de traitement (pipeline actif)</div>
+            <div class="funnel-desc">Candidats activement dans le pipeline recruitement</div>
+          </div>
+          <div>
+            <div class="funnel-count">8</div>
+            <div class="funnel-count-unit">actifs ATS</div>
+          </div>
+        </div>
+        <div class="tooltip-box">Cumul ATS : Senior SWE (2 en cours + 6 avancés) + Candidatures spontanées (6 à traiter + 6 en cours)</div>
+      </div>
+
+    </div>
+
+    <!-- Sources + Team -->
+    <div class="sources-grid">
+      <div class="chart-card">
+        <div class="chart-title">🌐 Meilleures sources (par volume)</div>
+        <div class="source-row">
+          <div class="source-name">welcometothejungle.com</div>
+          <div class="source-bar-wrap"><div class="source-bar" style="width:100%"></div></div>
+          <div class="source-val">6</div>
+        </div>
+        <div class="source-row">
+          <div class="source-name">unknown</div>
+          <div class="source-bar-wrap"><div class="source-bar" style="width:50%;background:#ccc"></div></div>
+          <div class="source-val">3</div>
+        </div>
+        <div class="source-row">
+          <div class="source-name">collective.work</div>
+          <div class="source-bar-wrap"><div class="source-bar" style="width:17%;background:#e0d000"></div></div>
+          <div class="source-val">1</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">👥 Recruteurs les plus actifs</div>
+        <div class="team-row">
+          <div class="avatar">CK</div>
+          <div class="team-name">Canh-Kiet Le</div>
+          <div class="team-bar-wrap"><div class="team-bar" style="width:100%"></div></div>
+          <div class="team-actions">23</div>
+        </div>
+        <div class="team-row">
+          <div class="avatar">BM</div>
+          <div class="team-name">Barbara Meyer</div>
+          <div class="team-bar-wrap"><div class="team-bar" style="width:61%"></div></div>
+          <div class="team-actions">14</div>
+        </div>
+        <div class="team-row">
+          <div class="avatar">AB</div>
+          <div class="team-name">Axel Bandiaky</div>
+          <div class="team-bar-wrap"><div class="team-bar" style="width:4%"></div></div>
+          <div class="team-actions">1</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================== PANEL SWE ============================== -->
+<div id="panel-swe" class="panel">
+  <div class="content">
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-label">Vues de l'annonce</div>
+        <div class="kpi-value">2 262</div>
+        <div class="kpi-unit">sur WTTJ</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Clics "Postuler"</div>
+        <div class="kpi-value">12</div>
+        <div class="kpi-unit">0.53% clic-to-apply</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">En cours (ATS)</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-unit">qualification active</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pipeline avancé</div>
+        <div class="kpi-value">6</div>
+        <div class="kpi-unit">candidats qualifiés</div>
+      </div>
+    </div>
+
+    <div class="section-title">Funnel détaillé <span class="badge">Senior SWE · publié 25/02/2026</span></div>
+    <div class="section-desc">Senior Software Engineer – Architecture & Scale (H/F) · Paris, Bordeaux · CDI</div>
+
+    <div class="funnel-container">
+
+      <div class="funnel-step step-0">
+        <div class="funnel-bar">
+          <div class="funnel-icon">👁️</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Vues de l'annonce</div>
+            <div class="funnel-desc">Visiteurs uniques sur la page de l'offre (WTTJ)</div>
+          </div>
+          <div>
+            <div class="funnel-count">2 262</div>
+            <div class="funnel-count-unit">vues</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv low">↓ 0.53% conversion vue → clic</div>
+      </div>
+
+      <div class="funnel-step step-1">
+        <div class="funnel-bar">
+          <div class="funnel-icon">🖱️</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Clics "Postuler"</div>
+            <div class="funnel-desc">Candidats ayant démarré la candidature</div>
+          </div>
+          <div>
+            <div class="funnel-count">12</div>
+            <div class="funnel-count-unit">clics</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv medium">↓ ~67% completion dossier</div>
+      </div>
+
+      <div class="funnel-step step-2">
+        <div class="funnel-bar">
+          <div class="funnel-icon">📝</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Candidatures reçues & traitées</div>
+            <div class="funnel-desc">Dossiers complets dans l'ATS WelcomeKit</div>
+          </div>
+          <div>
+            <div class="funnel-count">8</div>
+            <div class="funnel-count-unit">dossiers</div>
+          </div>
+        </div>
+        <div class="tooltip-box">0 nouveau + 2 en cours + 6 avancés = 8 candidatures totales dans l'ATS</div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv medium">↓ 25% en qualification</div>
+      </div>
+
+      <div class="funnel-step step-3">
+        <div class="funnel-bar">
+          <div class="funnel-icon">📞</div>
+          <div class="funnel-info">
+            <div class="funnel-name">En cours de traitement</div>
+            <div class="funnel-desc">Qualification téléphonique / premier entretien</div>
+          </div>
+          <div>
+            <div class="funnel-count">2</div>
+            <div class="funnel-count-unit">candidats</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv good">↓ 75% avancés</div>
+      </div>
+
+      <div class="funnel-step step-4">
+        <div class="funnel-bar">
+          <div class="funnel-icon">⭐</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Pipeline avancé</div>
+            <div class="funnel-desc">Candidats qualifiés — étapes finales</div>
+          </div>
+          <div>
+            <div class="funnel-count">6</div>
+            <div class="funnel-count-unit">candidats</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv medium">↓ En attente de décision</div>
+      </div>
+
+      <div class="funnel-step step-5">
+        <div class="funnel-bar">
+          <div class="funnel-icon">✅</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Recrutement finalisé</div>
+            <div class="funnel-desc">Offre acceptée / Embauche confirmée</div>
+          </div>
+          <div>
+            <div class="funnel-count">—</div>
+            <div class="funnel-count-unit">en cours</div>
+          </div>
+        </div>
+        <div class="tooltip-box">Recrutement en cours — poste ouvert depuis 4 semaines. Décision attendue prochainement.</div>
+      </div>
+
+    </div>
+
+    <!-- Job info box -->
+    <div class="jobs-table">
+      <table>
+        <tr>
+          <th>Offre</th>
+          <th>Localisation</th>
+          <th>Contrat</th>
+          <th>Publié le</th>
+          <th>Nouveaux</th>
+          <th>En cours</th>
+          <th>Avancés</th>
+        </tr>
+        <tr>
+          <td><span class="job-name">Senior Software Engineer – Architecture & Scale</span><span class="job-tag">Actif</span></td>
+          <td>Paris, Bordeaux</td>
+          <td>CDI</td>
+          <td>25/02/2026</td>
+          <td><span class="stage-badge stage-new">0</span></td>
+          <td><span class="stage-badge stage-progress">2</span></td>
+          <td><span class="stage-badge stage-advanced">6</span></td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================== PANEL SPONTANEOUS ============================== -->
+<div id="panel-spontaneous" class="panel">
+  <div class="content">
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-label">Total candidatures</div>
+        <div class="kpi-value">109</div>
+        <div class="kpi-unit">depuis création (3 ans)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">À traiter</div>
+        <div class="kpi-value">6</div>
+        <div class="kpi-unit">en attente review</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">En cours</div>
+        <div class="kpi-value">6</div>
+        <div class="kpi-unit">qualification active</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Vues WTTJ</div>
+        <div class="kpi-value">21</div>
+        <div class="kpi-unit">10 clics postuler</div>
+      </div>
+    </div>
+
+    <div class="section-title">Funnel candidatures spontanées <span class="badge">Pinned · Ouvert en continu</span></div>
+    <div class="section-desc">Pipeline de candidatures spontanées — actif depuis 3 ans · Dernière activité il y a 1 jour</div>
+
+    <div class="funnel-container">
+
+      <div class="funnel-step step-2">
+        <div class="funnel-bar" style="width:100%">
+          <div class="funnel-icon">📬</div>
+          <div class="funnel-info">
+            <div class="funnel-name">Total candidatures reçues (depuis création)</div>
+            <div class="funnel-desc">Candidatures spontanées accumulées sur 3 ans</div>
+          </div>
+          <div>
+            <div class="funnel-count">109</div>
+            <div class="funnel-count-unit">dossiers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv low">↓ 5.5% en attente de traitement</div>
+      </div>
+
+      <div class="funnel-step step-3">
+        <div class="funnel-bar" style="width:100%">
+          <div class="funnel-icon">📋</div>
+          <div class="funnel-info">
+            <div class="funnel-name">À traiter / en attente de review</div>
+            <div class="funnel-desc">Candidatures reçues non encore traitées</div>
+          </div>
+          <div>
+            <div class="funnel-count">6</div>
+            <div class="funnel-count-unit">en attente</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="funnel-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-conv good">↓ 100% passés en cours</div>
+      </div>
+
+      <div class="funnel-step step-4">
+        <div class="funnel-bar" style="width:85%">
+          <div class="funnel-icon">🔄</div>
+          <div class="funnel-info">
+            <div class="funnel-name">En cours de traitement actif</div>
+            <div class="funnel-desc">Qualification et échanges en cours</div>
+          </div>
+          <div>
+            <div class="funnel-count">6</div>
+            <div class="funnel-count-unit">candidats</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="jobs-table">
+      <table>
+        <tr>
+          <th>Offre</th>
+          <th>Type</th>
+          <th>Créé</th>
+          <th>Total reçues</th>
+          <th>À traiter</th>
+          <th>En cours</th>
+        </tr>
+        <tr>
+          <td><span class="job-name">Candidatures spontanées</span><span class="job-tag">📌 Épinglé</span></td>
+          <td>Ouvert en continu</td>
+          <td>Il y a 3 ans</td>
+          <td><strong>109</strong></td>
+          <td><span class="stage-badge stage-progress">6</span></td>
+          <td><span class="stage-badge stage-advanced">6</span></td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  Données extraites depuis <span>Welcome to the Jungle ATS (WelcomeKit)</span> · Compte Stracker · barbara@stracker.fr · 23 mars 2026
+</div>
+
+<script>
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
